@@ -7,7 +7,7 @@ Run locally with:
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import fares, health
+from app.api.routes import accounts, fares, health
 from app.core.config import Settings, get_settings
 from app.services.fares.registry import build_adapters
 
@@ -53,6 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.dependency_overrides[get_settings] = lambda: resolved
 
     application.include_router(health.router)
+    application.include_router(accounts.router)
     application.include_router(fares.router)
 
     return application

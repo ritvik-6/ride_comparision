@@ -3,6 +3,7 @@ import {
   type IoniconsIconName,
 } from '@react-native-vector-icons/ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { router, usePathname, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from './ui/AppText';
@@ -28,6 +29,7 @@ const TABS: readonly TabMeta[] = [
  */
 export function BottomNav() {
   const insets = useSafeAreaInsets();
+  const pathname = usePathname();
 
   return (
     <View style={styles.bar}>
@@ -38,15 +40,22 @@ export function BottomNav() {
         ]}
       >
         {TABS.map((tab) => {
-          const isActive = tab.key === 'home';
+          const isActive =
+            (tab.key === 'home' && pathname === '/') ||
+            (tab.key === 'profile' && pathname.startsWith('/profile'));
+          const isEnabled = tab.key === 'home' || tab.key === 'profile';
 
           return (
             <Pressable
               key={tab.key}
-              disabled={!isActive}
+              disabled={!isEnabled}
               accessibilityRole="tab"
               accessibilityLabel={tab.label}
-              accessibilityState={{ selected: isActive, disabled: !isActive }}
+              accessibilityState={{ selected: isActive, disabled: !isEnabled }}
+              onPress={() => {
+                if (tab.key === 'home') router.push('/');
+                if (tab.key === 'profile') router.push('/profile' as Href);
+              }}
               style={styles.item}
             >
               <View style={[styles.iconHolder, isActive && styles.iconActive]}>
